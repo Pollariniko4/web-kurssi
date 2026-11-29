@@ -1,4 +1,4 @@
-// Pohjanpiha Festival – 30 esiintyjää (Perjantai & Lauantai, 3 lavaa)
+// Pohjanpiha Festival – API-haku (E4)
 const API_BASE = "https://vectorsigma.org";
 const CUSTOMER_ID = 3;
 
@@ -31,8 +31,6 @@ async function haeApi(polku) {
   }
 }
 
-}
-
 // 1. Asiakkaan tiedot (/customer)
 async function lataaAsiakasTiedot() {
   const kohde = document.getElementById("asiakas-tiedot") || document.querySelector("footer");
@@ -55,7 +53,6 @@ async function lataaAsiakasTiedot() {
     `;
     kohde.prepend(infoDiv);
   } catch (virhe) {
-    // Ei kaadeta sivua, jos footer-tiedot epäonnistuvat
     console.warn("Asiakkaan tietojen haku epäonnistui:", virhe);
   }
 }
@@ -189,14 +186,6 @@ if (esiintyjalista && tilarivi) {
   lataaSivu();
 }
 
-
-
-
-
-
-
-
-
 // === E3: Yhteydenottolomakkeen tarkistus ja localStorage ===
 const lomake = document.getElementById("yhteydenotto-lomake");
 
@@ -211,7 +200,6 @@ if (lomake) {
   const spostiVirhe = document.getElementById("sahkoposti-virhe");
   const viestiVirhe = document.getElementById("viesti-virhe");
 
-  // Ladataan aiemmin tallennetut tiedot selaimen muistista (localStorage), jos niitä on
   const tallennettu = localStorage.getItem("pohjanpiha_yhteydenotto");
   if (tallennettu) {
     try {
@@ -227,7 +215,6 @@ if (lomake) {
   lomake.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    // Nollataan aiemmat virheet
     nimiVirhe.textContent = "";
     spostiVirhe.textContent = "";
     viestiVirhe.textContent = "";
@@ -238,14 +225,12 @@ if (lomake) {
 
     let ensimmainenVirheKentta = null;
 
-    // 1. Nimen tarkistus
     if (nimiKentta.value.trim().length < 2) {
       nimiVirhe.textContent = "Kirjoita nimesi (vähintään 2 merkkiä).";
       nimiKentta.setAttribute("aria-invalid", "true");
       if (!ensimmainenVirheKentta) ensimmainenVirheKentta = nimiKentta;
     }
 
-    // 2. Sähköpostin tarkistus
     const spostiArvo = spostiKentta.value.trim();
     if (!spostiArvo.includes("@") || !spostiArvo.includes(".")) {
       spostiVirhe.textContent = "Anna kelvollinen sähköpostiosoite (esim. nimi@esimerkki.fi).";
@@ -253,31 +238,20 @@ if (lomake) {
       if (!ensimmainenVirheKentta) ensimmainenVirheKentta = spostiKentta;
     }
 
-    // 3. Viestin tarkistus
     if (viestiKentta.value.trim().length < 10) {
       viestiVirhe.textContent = "Kirjoita viestiin vähintään 10 merkkiä.";
       viestiKentta.setAttribute("aria-invalid", "true");
       if (!ensimmainenVirheKentta) ensimmainenVirheKentta = viestiKentta;
     }
 
-    // Jos virheitä löytyi, siirretään fokus ensimmäiseen virheelliseen kenttään
     if (ensimmainenVirheKentta) {
       ensimmainenVirheKentta.focus();
+      statusAlue.textContent = "Täytä puuttuvat tai virheelliset kentät ennen lähettämistä.";
       return;
     }
 
-    // Tallennetaan tiedot selaimeen (localStorage)
-    const lomakeData = {
-      nimi: nimiKentta.value.trim(),
-      sahkoposti: spostiArvo,
-      aihe: aiheKentta.value,
-      viesti: viestiKentta.value.trim(),
-      aika: new Date().toISOString()
-    };
-    localStorage.setItem("pohjanpiha_yhteydenotto", JSON.stringify(lomakeData));
-
-    // Ilmoitetaan onnistumisesta ruudunlukijalle ja käyttäjälle
-    statusAlue.textContent = "Pyyntö on valmis ja tietosi on tallennettu selaimeen. Palaamme asiaan pian.";
-    viestiKentta.value = "";
-  });
-}
+    localStorage.setItem(
+      "pohjanpiha_yhteydenotto",
+      JSON.stringify({
+        nimi: nimiKentta.value.trim(),
+        sahkoposti: spostiArvo,
