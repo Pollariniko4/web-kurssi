@@ -8,22 +8,29 @@ async function haeApi(polku) {
   const url = `${API_BASE}${polku}${erotin}customer=${CUSTOMER_ID}&lang=fi`;
 
   for (let yritys = 0; yritys < 4; yritys++) {
-    const vastaus = await fetch(url);
+    try {
+      const vastaus = await fetch(url);
 
-    if (vastaus.status === 429) {
-      const retryAfter = parseInt(vastaus.headers.get("Retry-After") || "3", 10);
-      await new Promise((r) => setTimeout(r, retryAfter * 1000));
-      continue;
+      if (vastaus.status === 429) {
+        const retryAfter = parseInt(vastaus.headers.get("Retry-After") || "3", 10);
+        await new Promise((r) => setTimeout(r, retryAfter * 1000));
+        continue;
+      }
+
+      if (!vastaus.ok) {
+        throw new Error(`Virhe tietojen haussa (${vastaus.status})`);
+      }
+
+      return await vastaus.json();
+    } catch (virhe) {
+      if (yritys === 3) {
+        throw virhe;
+      }
+      await new Promise((r) => setTimeout(r, 3000));
     }
-
-    if (!vastaus.ok) {
-      throw new Error(`Virhe tietojen haussa (${vastaus.status})`);
-    }
-
-    return vastaus.json();
   }
+}
 
-  throw new Error("Palvelin on ruuhkautunut (429). Yritä hetken päästä uudelleen.");
 }
 
 // 1. Asiakkaan tiedot (/customer)
