@@ -282,3 +282,14 @@ footer {
   }
 }
 
+@media (prefers-color-scheme: dark) {
+  .esiintyja-kortti {
+    background-color: #2e2a24 !important;
+    color: #f3ead8 !important;
+  }
+
+  #tilarivi {
+    color: #e6c29f !important;
+  }
+}
+
