@@ -1,6 +1,7 @@
 // Pohjanpiha Festival – API-haku (E4)
 const API_BASE = "https://vectorsigma.org";
 
+
 const CUSTOMER_ID = 3;
 
 async function haeApi(polku) {
