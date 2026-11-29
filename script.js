@@ -2,7 +2,6 @@
 const API_BASE = "https://vectorsigma.org";
 const CUSTOMER_ID = 3;
 
-// Yleinen fetch-apuri, joka odottaa ja yrittää uudelleen 429-virheessä
 async function haeApi(polku) {
   const erotin = polku.includes("?") ? "&" : "?";
   const url = `${API_BASE}${polku}${erotin}customer=${CUSTOMER_ID}&lang=fi`;
@@ -72,7 +71,6 @@ if (esiintyjalista && tilarivi) {
   let seuraavaCursor = null;
   let yhteensa = 0;
 
-  // Luodaan "Näytä lisää" -nappi listan alle
   const naytaLisaaNappi = document.createElement("button");
   naytaLisaaNappi.type = "button";
   naytaLisaaNappi.textContent = "Näytä lisää esiintyjiä";
@@ -207,14 +205,11 @@ if (lomake) {
       if (data.nimi) nimiKentta.value = data.nimi;
       if (data.sahkoposti) spostiKentta.value = data.sahkoposti;
       if (data.aihe) aiheKentta.value = data.aihe;
-    } catch (e) {
-      // Ohitetaan virheellinen tallenne
-    }
+    } catch (e) {}
   }
 
   lomake.addEventListener("submit", function (event) {
     event.preventDefault();
-
     nimiVirhe.textContent = "";
     spostiVirhe.textContent = "";
     viestiVirhe.textContent = "";
@@ -255,3 +250,8 @@ if (lomake) {
       JSON.stringify({
         nimi: nimiKentta.value.trim(),
         sahkoposti: spostiArvo,
+        aihe: aiheKentta ? aiheKentta.value : ""
+      })
+    );
+
+    statusAlue.textContent = "Kiitos! Viestisi on tarkistettu ja valmis lähetettäväksi.";
