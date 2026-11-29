@@ -1,44 +1,61 @@
 // Pohjanpiha Festival – 30 esiintyjää (Perjantai & Lauantai, 3 lavaa)
-const esiintyjat = [
-  // PERJANTAI (15 esiintyjää)
-  { nimi: "Vesterinen Yhtyeineen", lava: "Päälava", paiva: "Perjantai", aika: "22:00", genre: "Pop / Rock" },
-  { nimi: "Behm", lava: "Päälava", paiva: "Perjantai", aika: "20:00", genre: "Pop" },
-  { nimi: "Egotrippi", lava: "Päälava", paiva: "Perjantai", aika: "18:00", genre: "Suomirock" },
-  { nimi: "Maija Vilkkumaa", lava: "Päälava", paiva: "Perjantai", aika: "16:15", genre: "Rock / Pop" },
-  { nimi: "Viitasen Piia", lava: "Päälava", paiva: "Perjantai", aika: "14:45", genre: "Folk / Pop" },
+const API_BASE = "https://vectorsigma.org";
+const CUSTOMER_ID = 3;
 
-  { nimi: "Antti Autio", lava: "Rantalava", paiva: "Perjantai", aika: "22:30", genre: "Folk / Pop" },
-  { nimi: "Maustetytöt", lava: "Rantalava", paiva: "Perjantai", aika: "20:45", genre: "Indie / Pop" },
-  { nimi: "Ruusut", lava: "Rantalava", paiva: "Perjantai", aika: "19:00", genre: "Elektropop" },
-  { nimi: "Knipi", lava: "Rantalava", paiva: "Perjantai", aika: "17:15", genre: "Pop / Singer-songwriter" },
-  { nimi: "Pambikallio", lava: "Rantalava", paiva: "Perjantai", aika: "15:30", genre: "Dream pop" },
+// Yleinen fetch-apuri, joka odottaa ja yrittää uudelleen 429-virheessä
+async function haeApi(polku) {
+  const erotin = polku.includes("?") ? "&" : "?";
+  const url = `${API_BASE}${polku}${erotin}customer=${CUSTOMER_ID}&lang=fi`;
 
-  { nimi: "Litku Klemetti", lava: "Navettalava", paiva: "Perjantai", aika: "21:30", genre: "Indie / Rock" },
-  { nimi: "Teini-pää", lava: "Navettalava", paiva: "Perjantai", aika: "19:45", genre: "Indie / Punk" },
-  { nimi: "Lyyti", lava: "Navettalava", paiva: "Perjantai", aika: "18:15", genre: "Runopop" },
-  { nimi: "Kissa", lava: "Navettalava", paiva: "Perjantai", aika: "16:45", genre: "Garagerock" },
-  { nimi: "Jaakko Kulta", lava: "Navettalava", paiva: "Perjantai", aika: "15:15", genre: "Indie / Pop" },
+  for (let yritys = 0; yritys < 4; yritys++) {
+    const vastaus = await fetch(url);
 
-  // LAUANTAI (15 esiintyjää)
-  { nimi: "Gasellit", lava: "Päälava", paiva: "Lauantai", aika: "22:30", genre: "Rap / Pop" },
-  { nimi: "Olavi Uusivirta", lava: "Päälava", paiva: "Lauantai", aika: "20:30", genre: "Rock" },
-  { nimi: "Vesala", lava: "Päälava", paiva: "Lauantai", aika: "18:30", genre: "Pop" },
-  { nimi: "Scandinavian Music Group", lava: "Päälava", paiva: "Lauantai", aika: "16:30", genre: "Pop / Folk" },
-  { nimi: "Younghearted", lava: "Päälava", paiva: "Lauantai", aika: "14:45", genre: "Akustinen pop" },
+    if (vastaus.status === 429) {
+      const retryAfter = parseInt(vastaus.headers.get("Retry-After") || "3", 10);
+      await new Promise((r) => setTimeout(r, retryAfter * 1000));
+      continue;
+    }
 
-  { nimi: "Arppa", lava: "Rantalava", paiva: "Lauantai", aika: "21:30", genre: "Indie / Folk" },
-  { nimi: "Pehmoaino", lava: "Rantalava", paiva: "Lauantai", aika: "19:30", genre: "Indie / Pop" },
-  { nimi: "Vesta", lava: "Rantalava", paiva: "Lauantai", aika: "17:45", genre: "Pop" },
-  { nimi: "Samuli Putro", lava: "Rantalava", paiva: "Lauantai", aika: "16:00", genre: "Suomirock" },
-  { nimi: "Emma & Matilda", lava: "Rantalava", paiva: "Lauantai", aika: "14:30", genre: "Indie / Folk" },
+    if (!vastaus.ok) {
+      throw new Error(`Virhe tietojen haussa (${vastaus.status})`);
+    }
 
-  { nimi: "Iron Maiden", lava: "Navettalava", paiva: "Lauantai", aika: "22:00", genre: "Rock" },
-  { nimi: "Metallica", lava: "Navettalava", paiva: "Lauantai", aika: "20:00", genre: "Punk / Rock" },
-  { nimi: "Ares", lava: "Navettalava", paiva: "Lauantai", aika: "18:15", genre: "Indie / Soul / Rap" },
-  { nimi: "Isaac Sene", lava: "Navettalava", paiva: "Lauantai", aika: "16:45", genre: "Soul / Pop" },
-  { nimi: "Lordi", lava: "Navettalava", paiva: "Lauantai", aika: "15:00", genre: "Rock" }
-];
+    return vastaus.json();
+  }
 
+  throw new Error("Palvelin on ruuhkautunut (429). Yritä hetken päästä uudelleen.");
+}
+
+// 1. Asiakkaan tiedot (/customer)
+async function lataaAsiakasTiedot() {
+  const kohde = document.getElementById("asiakas-tiedot") || document.querySelector("footer");
+  if (!kohde) return;
+
+  try {
+    const asiakas = await haeApi("/customer");
+    const nimi = asiakas.company || "Pohjanpiha Festival";
+    const aukiolo = asiakas.hours || asiakas.dates || "";
+    const osoite = asiakas.address || asiakas.town || "";
+    const yhteys = asiakas.contact || "";
+
+    const infoDiv = document.createElement("div");
+    infoDiv.id = "api-asiakas-info";
+    infoDiv.style.marginTop = "0.75rem";
+    infoDiv.innerHTML = `
+      <p><strong>${nimi}</strong>${osoite ? ` · ${osoite}` : ""}</p>
+      ${aukiolo ? `<p>Aukiolo / ajankohta: ${aukiolo}</p>` : ""}
+      ${yhteys ? `<p>Yhteyshenkilö: ${yhteys}</p>` : ""}
+    `;
+    kohde.prepend(infoDiv);
+  } catch (virhe) {
+    // Ei kaadeta sivua, jos footer-tiedot epäonnistuvat
+    console.warn("Asiakkaan tietojen haku epäonnistui:", virhe);
+  }
+}
+
+lataaAsiakasTiedot();
+
+// 2. Esiintyjät ja sivutus (/items)
 const hakuKentta = document.getElementById("haku");
 const lavaSuodatin = document.getElementById("lava-suodatin");
 const paivaSuodatin = document.getElementById("paiva-suodatin");
@@ -46,64 +63,125 @@ const jarjestysValikko = document.getElementById("jarjestys");
 const tilarivi = document.getElementById("tilarivi");
 const esiintyjalista = document.getElementById("esiintyjalista");
 
-if (esiintyjalista && hakuKentta && lavaSuodatin && paivaSuodatin && jarjestysValikko && tilarivi) {
-  function paivitaOhjelma() {
-    const hakusana = hakuKentta.value.trim().toLowerCase();
-    const valittuLava = lavaSuodatin.value;
-    const valittuPaiva = paivaSuodatin.value;
-    const jarjestys = jarjestysValikko.value;
+if (esiintyjalista && tilarivi) {
+  let ladatutEsiintyjat = [];
+  let seuraavaCursor = null;
+  let yhteensa = 0;
 
-    let suodatetut = esiintyjat.filter((artisti) => {
-      const sopiiHakuun =
-        artisti.nimi.toLowerCase().includes(hakusana) ||
-        artisti.genre.toLowerCase().includes(hakusana);
-      const sopiiLavalle = valittuLava === "kaikki" || artisti.lava === valittuLava;
-      const sopiiPaivaan = valittuPaiva === "kaikki" || artisti.paiva === valittuPaiva;
+  // Luodaan "Näytä lisää" -nappi listan alle
+  const naytaLisaaNappi = document.createElement("button");
+  naytaLisaaNappi.type = "button";
+  naytaLisaaNappi.textContent = "Näytä lisää esiintyjiä";
+  naytaLisaaNappi.style.display = "none";
+  naytaLisaaNappi.style.marginTop = "1.5rem";
+  naytaLisaaNappi.style.padding = "0.75rem 1.5rem";
+  naytaLisaaNappi.style.cursor = "pointer";
+  esiintyjalista.insertAdjacentElement("afterend", naytaLisaaNappi);
+
+  function suodataJaPiirra() {
+    const hakusana = hakuKentta ? hakuKentta.value.trim().toLowerCase() : "";
+    const valittuLava = lavaSuodatin ? lavaSuodatin.value : "kaikki";
+    const valittuPaiva = paivaSuodatin ? paivaSuodatin.value : "kaikki";
+    const jarjestys = jarjestysValikko ? jarjestysValikko.value : "oletus";
+
+    let suodatetut = ladatutEsiintyjat.filter((item) => {
+      const nimi = (item.name || item.nimi || "").toLowerCase();
+      const genre = (item.genre || item.style || item.category || "").toLowerCase();
+      const lava = item.stage || item.lava || item.location || "";
+      const paiva = item.day || item.paiva || item.date || "";
+
+      const sopiiHakuun = nimi.includes(hakusana) || genre.includes(hakusana);
+      const sopiiLavalle = valittuLava === "kaikki" || lava.toLowerCase().includes(valittuLava.toLowerCase());
+      const sopiiPaivaan = valittuPaiva === "kaikki" || paiva.toLowerCase().includes(valittuPaiva.toLowerCase());
 
       return sopiiHakuun && sopiiLavalle && sopiiPaivaan;
     });
 
     if (jarjestys === "nimi") {
-      suodatetut.sort((a, b) => a.nimi.localeCompare(b.nimi, "fi"));
+      suodatetut.sort((a, b) => (a.name || a.nimi || "").localeCompare(b.name || b.nimi || "", "fi"));
     } else if (jarjestys === "aika") {
-      suodatetut.sort((a, b) => {
-        if (a.paiva !== b.paiva) {
-          return a.paiva === "Perjantai" ? -1 : 1;
-        }
-        return a.aika.localeCompare(b.aika);
-      });
+      suodatetut.sort((a, b) => (a.time || a.aika || "").localeCompare(b.time || b.aika || ""));
     }
 
-    tilarivi.textContent = `Näytetään ${suodatetut.length} / ${esiintyjat.length} esiintyjää.`;
-
+    tilarivi.textContent = `Näytetään ${suodatetut.length} / ${yhteensa || ladatutEsiintyjat.length} esiintyjää.`;
     esiintyjalista.innerHTML = "";
 
     if (suodatetut.length === 0) {
       const tyhja = document.createElement("li");
-      tyhja.textContent = "Ei hakuehtoja vastaavia esiintyjiä. Kokeile muuttaa suodattimia.";
+      tyhja.className = "esiintyja-kortti";
+      tyhja.textContent = "Ei esiintyjiä valituilla hakuehdoilla.";
       esiintyjalista.appendChild(tyhja);
       return;
     }
 
-    suodatetut.forEach((artisti) => {
+    suodatetut.forEach((item) => {
+      const nimi = item.name || item.nimi || "Tuntematon esiintyjä";
+      const lava = item.stage || item.lava || "Lava ilmoitetaan myöhemmin";
+      const paiva = item.day || item.paiva || "";
+      const aika = item.time || item.aika || "";
+      const genre = item.genre || item.style || item.category || "";
+      const kuva = item.image || null;
+
+      const aikaTeksti = [paiva, aika ? `klo ${aika}` : ""].filter(Boolean).join(" ");
+      const lisatiedot = [aikaTeksti, genre].filter(Boolean).join(" · ");
+
       const li = document.createElement("li");
       li.className = "esiintyja-kortti";
       li.innerHTML = `
-        <span class="badge">${artisti.lava}</span>
-        <h2>${artisti.nimi}</h2>
-        <p><strong>${artisti.paiva} klo ${artisti.aika}</strong> · ${artisti.genre}</p>
+        <span class="badge">${lava}</span>
+        ${kuva ? `<img src="${kuva}" alt="${nimi}" style="max-width: 100%; height: auto; margin-top: 0.5rem;" onerror="this.style.display='none'">` : ""}
+        <h2>${nimi}</h2>
+        ${lisatiedot ? `<p><strong>${lisatiedot}</strong></p>` : ""}
       `;
       esiintyjalista.appendChild(li);
     });
   }
 
-  hakuKentta.addEventListener("input", paivitaOhjelma);
-  lavaSuodatin.addEventListener("change", paivitaOhjelma);
-  paivaSuodatin.addEventListener("change", paivitaOhjelma);
-  jarjestysValikko.addEventListener("change", paivitaOhjelma);
+  async function lataaSivu(cursor = null) {
+    if (!cursor) {
+      tilarivi.textContent = "Ladataan esiintyjiä...";
+      esiintyjalista.innerHTML = "";
+    } else {
+      naytaLisaaNappi.disabled = true;
+      naytaLisaaNappi.textContent = "Ladataan...";
+    }
 
-  paivitaOhjelma();
+    try {
+      const polku = cursor ? `/items?limit=20&cursor=${encodeURIComponent(cursor)}` : "/items?limit=20";
+      const data = await haeApi(polku);
+
+      const uudet = Array.isArray(data.items) ? data.items : [];
+      ladatutEsiintyjat = cursor ? [...ladatutEsiintyjat, ...uudet] : uudet;
+      yhteensa = data.total ?? ladatutEsiintyjat.length;
+      seuraavaCursor = data.next || null;
+
+      if (seuraavaCursor) {
+        naytaLisaaNappi.style.display = "inline-block";
+        naytaLisaaNappi.disabled = false;
+        naytaLisaaNappi.textContent = "Näytä lisää esiintyjiä";
+      } else {
+        naytaLisaaNappi.style.display = "none";
+      }
+
+      suodataJaPiirra();
+    } catch (virhe) {
+      tilarivi.textContent = "Virhe: Tietojen lataus epäonnistui.";
+      esiintyjalista.innerHTML = `<li class="esiintyja-kortti"><strong>Tietojen haku epäonnistui.</strong> Tarkista verkkoyhteys ja päivitä sivu yrittääksesi uudelleen. (${virhe.message})</li>`;
+      naytaLisaaNappi.style.display = "none";
+    }
+  }
+
+  if (hakuKentta) hakuKentta.addEventListener("input", suodataJaPiirra);
+  if (lavaSuodatin) lavaSuodatin.addEventListener("change", suodataJaPiirra);
+  if (paivaSuodatin) paivaSuodatin.addEventListener("change", suodataJaPiirra);
+  if (jarjestysValikko) jarjestysValikko.addEventListener("change", suodataJaPiirra);
+  naytaLisaaNappi.addEventListener("click", () => {
+    if (seuraavaCursor) lataaSivu(seuraavaCursor);
+  });
+
+  lataaSivu();
 }
+
 
 
 
