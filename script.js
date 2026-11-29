@@ -1,5 +1,6 @@
 // Pohjanpiha Festival – API-haku (E4)
 const API_BASE = "https://vectorsigma.org";
+
 const CUSTOMER_ID = 3;
 
 async function haeApi(polku) {
@@ -208,7 +209,7 @@ if (lomake) {
     } catch (e) {}
   }
 
-  lomake.addEventListener("submit", function (event) {
+    lomake.addEventListener("submit", function (event) {
     event.preventDefault();
     nimiVirhe.textContent = "";
     spostiVirhe.textContent = "";
@@ -255,3 +256,6 @@ if (lomake) {
     );
 
     statusAlue.textContent = "Kiitos! Viestisi on tarkistettu ja valmis lähetettäväksi.";
+    viestiKentta.value = "";
+  });
+}
