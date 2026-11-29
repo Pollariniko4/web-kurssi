@@ -90,7 +90,7 @@ if (esiintyjalista && hakuKentta && lavaSuodatin && paivaSuodatin && jarjestysVa
       li.className = "esiintyja-kortti";
       li.innerHTML = `
         <span class="badge">${artisti.lava}</span>
-        <h3>${artisti.nimi}</h3>
+        <h2>${artisti.nimi}</h2>
         <p><strong>${artisti.paiva} klo ${artisti.aika}</strong> · ${artisti.genre}</p>
       `;
       esiintyjalista.appendChild(li);
