@@ -1,20 +1,53 @@
 // Pohjanpiha Festival – API-haku (E4)
 
-const API_BASE = "https://vectorsigma.org/briefer/api/v1";
+const API_BASE = "https://vectorsigma.org" + "/briefer/api/v1";
 
 const CUSTOMER_ID = 3;
 
+function siistiArvo(arvo, oletus = "") {
+  if (arvo === null || arvo === undefined || Number.isNaN(arvo)) return oletus;
+  const teksti = String(arvo).trim();
+  if (
+    teksti === "" ||
+    teksti.toLowerCase() === "null" ||
+    teksti.toLowerCase() === "undefined" ||
+    teksti === "NaN"
+  ) {
+    return oletus;
+  }
+  return teksti;
+}
+
+function haeNimi(item, oletus = "") {
+  return siistiArvo(item.title ?? item.artist ?? item.name ?? item.nimi, oletus);
+}
+
 async function haeApi(polku) {
-  const erotin = polku.includes("?") ? "&" : "?";
-  const url = `${API_BASE}${polku}${erotin}customer=${CUSTOMER_ID}&lang=fi`;
+  let url;
+  if (polku.startsWith("http")) {
+    url = polku;
+  } else if (polku.startsWith("/briefer/api/v1")) {
+    url = "https://vectorsigma.org" + polku;
+  } else {
+    const erotin = polku.includes("?") ? "&" : "?";
+    url = `${API_BASE}${polku}${erotin}customer=${CUSTOMER_ID}&lang=fi`;
+  }
+
+  const urlObj = new URL(url);
+  if (!urlObj.searchParams.has("customer")) {
+    urlObj.searchParams.set("customer", CUSTOMER_ID);
+  }
+  if (!urlObj.searchParams.has("lang")) {
+    urlObj.searchParams.set("lang", "fi");
+  }
 
   for (let yritys = 0; yritys < 4; yritys++) {
     try {
-      const vastaus = await fetch(url);
+      const vastaus = await fetch(urlObj.toString());
 
       if (vastaus.status === 429) {
         const retryAfter = parseInt(vastaus.headers.get("Retry-After") || "3", 10);
-        await new Promise((r) => setTimeout(r, retryAfter * 1000));
+        await new Promise((r) => setTimeout(r, (isNaN(retryAfter) ? 3 : retryAfter) * 1000));
         continue;
       }
 
@@ -39,10 +72,10 @@ async function lataaAsiakasTiedot() {
 
   try {
     const asiakas = await haeApi("/customer");
-    const nimi = asiakas.company || "Pohjanpiha Festival";
-    const aukiolo = asiakas.hours || asiakas.dates || "";
-    const osoite = asiakas.address || asiakas.town || "";
-    const yhteys = asiakas.contact || "";
+    const nimi = siistiArvo(asiakas.company, "Pohjanpiha Festival");
+    const aukiolo = siistiArvo(asiakas.hours ?? asiakas.dates);
+    const osoite = siistiArvo(asiakas.address ?? asiakas.town);
+    const yhteys = siistiArvo(asiakas.contact);
 
     const infoDiv = document.createElement("div");
     infoDiv.id = "api-asiakas-info";
@@ -89,10 +122,10 @@ if (esiintyjalista && tilarivi) {
     const jarjestys = jarjestysValikko ? jarjestysValikko.value : "oletus";
 
     let suodatetut = ladatutEsiintyjat.filter((item) => {
-      const nimi = (item.name || item.nimi || "").toLowerCase();
-      const genre = (item.genre || item.style || item.category || "").toLowerCase();
-      const lava = item.stage || item.lava || item.location || "";
-      const paiva = item.day || item.paiva || item.date || "";
+      const nimi = haeNimi(item).toLowerCase();
+      const genre = siistiArvo(item.genre ?? item.style ?? item.category).toLowerCase();
+      const lava = siistiArvo(item.stage ?? item.lava ?? item.location);
+      const paiva = siistiArvo(item.day ?? item.paiva ?? item.date);
 
       const sopiiHakuun = nimi.includes(hakusana) || genre.includes(hakusana);
       const sopiiLavalle = valittuLava === "kaikki" || lava.toLowerCase().includes(valittuLava.toLowerCase());
@@ -102,9 +135,9 @@ if (esiintyjalista && tilarivi) {
     });
 
     if (jarjestys === "nimi") {
-      suodatetut.sort((a, b) => (a.name || a.nimi || "").localeCompare(b.name || b.nimi || "", "fi"));
+      suodatetut.sort((a, b) => haeNimi(a).localeCompare(haeNimi(b), "fi"));
     } else if (jarjestys === "aika") {
-      suodatetut.sort((a, b) => (a.time || a.aika || "").localeCompare(b.time || b.aika || ""));
+      suodatetut.sort((a, b) => siistiArvo(a.time ?? a.aika).localeCompare(siistiArvo(b.time ?? b.aika)));
     }
 
     tilarivi.textContent = `Näytetään ${suodatetut.length} / ${yhteensa || ladatutEsiintyjat.length} esiintyjää.`;
@@ -119,12 +152,13 @@ if (esiintyjalista && tilarivi) {
     }
 
     suodatetut.forEach((item) => {
-      const nimi = item.name || item.nimi || "Tuntematon esiintyjä";
-      const lava = item.stage || item.lava || "Lava ilmoitetaan myöhemmin";
-      const paiva = item.day || item.paiva || "";
-      const aika = item.time || item.aika || "";
-      const genre = item.genre || item.style || item.category || "";
-      const kuva = item.image || null;
+      const nimi = haeNimi(item, "Tuntematon esiintyjä");
+      const lava = siistiArvo(item.stage ?? item.lava, "Lava ilmoitetaan myöhemmin");
+      const paiva = siistiArvo(item.day ?? item.paiva);
+      const aika = siistiArvo(item.time ?? item.aika);
+      const genre = siistiArvo(item.genre ?? item.style ?? item.category);
+      const kuvaus = siistiArvo(item.description ?? item.kuvaus);
+      const kuva = siistiArvo(item.image, null);
 
       const aikaTeksti = [paiva, aika ? `klo ${aika}` : ""].filter(Boolean).join(" ");
       const lisatiedot = [aikaTeksti, genre].filter(Boolean).join(" · ");
@@ -136,6 +170,7 @@ if (esiintyjalista && tilarivi) {
         ${kuva ? `<img src="${kuva}" alt="${nimi}" style="max-width: 100%; height: auto; margin-top: 0.5rem;" onerror="this.style.display='none'">` : ""}
         <h2>${nimi}</h2>
         ${lisatiedot ? `<p><strong>${lisatiedot}</strong></p>` : ""}
+        ${kuvaus ? `<p>${kuvaus}</p>` : ""}
       `;
       esiintyjalista.appendChild(li);
     });
@@ -151,7 +186,13 @@ if (esiintyjalista && tilarivi) {
     }
 
     try {
-      const polku = cursor ? `/items?limit=20&cursor=${encodeURIComponent(cursor)}` : "/items?limit=20";
+      let polku = "/items?limit=20";
+      if (cursor) {
+        polku = (cursor.startsWith("http") || cursor.startsWith("/"))
+          ? cursor
+          : `/items?limit=20&cursor=${encodeURIComponent(cursor)}`;
+      }
+
       const data = await haeApi(polku);
 
       const uudet = Array.isArray(data.items) ? data.items : [];
@@ -184,79 +225,4 @@ if (esiintyjalista && tilarivi) {
   });
 
   lataaSivu();
-}
-
-// === E3: Yhteydenottolomakkeen tarkistus ja localStorage ===
-const lomake = document.getElementById("yhteydenotto-lomake");
-
-if (lomake) {
-  const nimiKentta = document.getElementById("nimi");
-  const spostiKentta = document.getElementById("sahkoposti");
-  const aiheKentta = document.getElementById("aihe");
-  const viestiKentta = document.getElementById("viesti");
-  const statusAlue = document.getElementById("lomake-status");
-
-  const nimiVirhe = document.getElementById("nimi-virhe");
-  const spostiVirhe = document.getElementById("sahkoposti-virhe");
-  const viestiVirhe = document.getElementById("viesti-virhe");
-
-  const tallennettu = localStorage.getItem("pohjanpiha_yhteydenotto");
-  if (tallennettu) {
-    try {
-      const data = JSON.parse(tallennettu);
-      if (data.nimi) nimiKentta.value = data.nimi;
-      if (data.sahkoposti) spostiKentta.value = data.sahkoposti;
-      if (data.aihe) aiheKentta.value = data.aihe;
-    } catch (e) {}
-  }
-
-    lomake.addEventListener("submit", function (event) {
-    event.preventDefault();
-    nimiVirhe.textContent = "";
-    spostiVirhe.textContent = "";
-    viestiVirhe.textContent = "";
-    nimiKentta.removeAttribute("aria-invalid");
-    spostiKentta.removeAttribute("aria-invalid");
-    viestiKentta.removeAttribute("aria-invalid");
-    statusAlue.textContent = "";
-
-    let ensimmainenVirheKentta = null;
-
-    if (nimiKentta.value.trim().length < 2) {
-      nimiVirhe.textContent = "Kirjoita nimesi (vähintään 2 merkkiä).";
-      nimiKentta.setAttribute("aria-invalid", "true");
-      if (!ensimmainenVirheKentta) ensimmainenVirheKentta = nimiKentta;
-    }
-
-    const spostiArvo = spostiKentta.value.trim();
-    if (!spostiArvo.includes("@") || !spostiArvo.includes(".")) {
-      spostiVirhe.textContent = "Anna kelvollinen sähköpostiosoite (esim. nimi@esimerkki.fi).";
-      spostiKentta.setAttribute("aria-invalid", "true");
-      if (!ensimmainenVirheKentta) ensimmainenVirheKentta = spostiKentta;
-    }
-
-    if (viestiKentta.value.trim().length < 10) {
-      viestiVirhe.textContent = "Kirjoita viestiin vähintään 10 merkkiä.";
-      viestiKentta.setAttribute("aria-invalid", "true");
-      if (!ensimmainenVirheKentta) ensimmainenVirheKentta = viestiKentta;
-    }
-
-    if (ensimmainenVirheKentta) {
-      ensimmainenVirheKentta.focus();
-      statusAlue.textContent = "Täytä puuttuvat tai virheelliset kentät ennen lähettämistä.";
-      return;
-    }
-
-    localStorage.setItem(
-      "pohjanpiha_yhteydenotto",
-      JSON.stringify({
-        nimi: nimiKentta.value.trim(),
-        sahkoposti: spostiArvo,
-        aihe: aiheKentta ? aiheKentta.value : ""
-      })
-    );
-
-    statusAlue.textContent = "Kiitos! Viestisi on tarkistettu ja valmis lähetettäväksi.";
-    viestiKentta.value = "";
-  });
 }
