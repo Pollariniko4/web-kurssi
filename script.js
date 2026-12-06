@@ -167,7 +167,7 @@ if (esiintyjalista && tilarivi) {
       li.className = "esiintyja-kortti";
       li.innerHTML = `
         <span class="badge">${lava}</span>
-        ${kuva ? `<img src="${kuva}" alt="${nimi}" style="max-width: 100%; height: auto; margin-top: 0.5rem;" onerror="this.style.display='none'">` : ""}
+        ${kuva ? `<img src="${kuva}" alt="${nimi}" width="400" height="400" loading="lazy" style="max-width: 100%; height: auto; margin-top: 0.5rem;" onerror="this.style.display='none'">` : ""}
         <h2>${nimi}</h2>
         ${lisatiedot ? `<p><strong>${lisatiedot}</strong></p>` : ""}
         ${kuvaus ? `<p>${kuvaus}</p>` : ""}
