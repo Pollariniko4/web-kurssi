@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pollariniko4.github.io/web-kurssi/sitemap.xml
