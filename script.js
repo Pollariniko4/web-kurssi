@@ -1,6 +1,6 @@
 // Pohjanpiha Festival – API-haku (E4)
-const API_BASE = "https://vectorsigma.org";
 
+const API_BASE = "https://vectorsigma.org/briefer/api/v1";
 
 const CUSTOMER_ID = 3;
 
