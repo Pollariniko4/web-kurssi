@@ -17,3 +17,9 @@ Olen tarkistanut ja testannut kaikki tekoälyn ehdottamat korjaukset omalla kone
 
 E4
 -Tekoälyä hyödyntäen tehty koodi tarkistukset ja sen avulla hyödytetty koodien tekemisessä.
+
+E5
+-
+
+E6
+-Tekoälyn avusti tehtävissä ja niissä palautteissa mitä laitoin.
