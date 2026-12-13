@@ -1,0 +1,1 @@
+Tuolla kyseisellä tunnilla en ollut, koska olin kuumeessa koko viikon ajan tuolloin.
