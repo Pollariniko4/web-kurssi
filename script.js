@@ -260,7 +260,7 @@ if (esiintyjalista && tilarivi) {
       suodataJaPiirra();
     } catch (virhe) {
 tilarivi.textContent = "Virhe: Tietojen lataus epäonnistui.";
-esiintyjalista.innerHTML = <li class="esiintyja-kortti"><strong>Tietojen haku epäonnistui.</strong> Tarkista verkkoyhteys ja päivitä sivu yrittääksesi uudelleen. (${virhe.message})</li>;
+esiintyjalista.innerHTML = `<li class="esiintyja-kortti"><strong>Tietojen haku epäonnistui.</strong> Tarkista verkkoyhteys ja päivitä sivu yrittääksesi uudelleen. (${virhe.message})</li>`;
 naytaLisaaNappi.style.display = "none";
 }
 }
