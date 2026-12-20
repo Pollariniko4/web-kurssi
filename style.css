@@ -307,3 +307,10 @@ footer {
   color: #a3e635;
   font-weight: bold;
 }
+.suodattimet label[for="vain-tahdet"] {
+  color: #1f160d;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}

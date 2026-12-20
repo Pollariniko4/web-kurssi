@@ -123,7 +123,24 @@ if (esiintyjalista && tilarivi) {
 
       const sopiiHakuun = nimi.includes(hakusana) || genre.includes(hakusana);
       const sopiiLavalle = valittuLava === "kaikki" || lava.toLowerCase().includes(valittuLava.toLowerCase());
-      const sopiiPaivaan = valittuPaiva === "kaikki" || paiva.toLowerCase().includes(valittuPaiva.toLowerCase());
+            let sopiiPaivaan = true;
+      if (valittuPaiva !== "kaikki") {
+        const p = paiva.toLowerCase();
+        if (valittuPaiva === "Perjantai") {
+          sopiiPaivaan = p.includes("perjantai") || p.startsWith("pe") || p.includes("fri") || p.includes("-17") || p.includes("17.7");
+          if (!sopiiPaivaan && /^\d{4}-\d{2}-\d{2}/.test(p)) {
+            sopiiPaivaan = new Date(p.slice(0, 10)).getDay() === 5;
+          }
+        } else if (valittuPaiva === "Lauantai") {
+          sopiiPaivaan = p.includes("lauantai") || p.startsWith("la") || p.includes("sat") || p.includes("-18") || p.includes("18.7");
+          if (!sopiiPaivaan && /^\d{4}-\d{2}-\d{2}/.test(p)) {
+            sopiiPaivaan = new Date(p.slice(0, 10)).getDay() === 6;
+          }
+        } else {
+          sopiiPaivaan = p.includes(valittuPaiva.toLowerCase());
+        }
+      }
+
 
       return sopiiHakuun && sopiiLavalle && sopiiPaivaan;
     });
