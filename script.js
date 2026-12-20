@@ -24,6 +24,7 @@ function haeNimi(item, oletus = "") {
 
 async function haeApi(polku) {
   let url;
+
   if (polku.startsWith("http")) {
     url = polku;
   } else if (polku.startsWith("/briefer/api/v1")) {
@@ -56,15 +57,8 @@ async function haeApi(polku) {
 
     return await vastaus.json();
   }
+}  
 
-    } catch (virhe) {
-      if (yritys === 3) {
-        throw virhe;
-      }
-      await new Promise((r) => setTimeout(r, 3000));
-    }
-  }
-}
 
 // 1. Asiakkaan tiedot (/customer)
 async function lataaAsiakasTiedot() {
@@ -102,10 +96,12 @@ const jarjestysValikko = document.getElementById("jarjestys");
 const tilarivi = document.getElementById("tilarivi");
 const esiintyjalista = document.getElementById("esiintyjalista");
 
-if (esiintyjalista && tilarivi) {
+if (esiintyjalista && tilarivi) {}
   let ladatutEsiintyjat = [];
   let seuraavaCursor = null;
   let yhteensa = 0;
+
+
 
   const naytaLisaaNappi = document.createElement("button");
   naytaLisaaNappi.type = "button";
@@ -152,7 +148,7 @@ if (esiintyjalista && tilarivi) {
       return;
     }
 
-    suodatetut.forEach((item) => {
+       suodatetut.forEach((item, index) => {
       const nimi = haeNimi(item, "Tuntematon esiintyjä");
       const lava = siistiArvo(item.stage ?? item.lava, "Lava ilmoitetaan myöhemmin");
       const paiva = siistiArvo(item.day ?? item.paiva);
@@ -163,19 +159,20 @@ if (esiintyjalista && tilarivi) {
 
       const aikaTeksti = [paiva, aika ? `klo ${aika}` : ""].filter(Boolean).join(" ");
       const lisatiedot = [aikaTeksti, genre].filter(Boolean).join(" · ");
+      const latausTapa = index < 4 ? "" : ' loading="lazy"';
 
       const li = document.createElement("li");
       li.className = "esiintyja-kortti";
       li.innerHTML = `
         <span class="badge">${lava}</span>
-        ${kuva ? `<img src="${kuva}" alt="${nimi}" width="400" height="400" loading="lazy" style="max-width: 100%; height: auto; margin-top: 0.5rem;" onerror="this.style.display='none'">` : ""}
+        ${kuva ? `<img src="${kuva}" alt="${nimi}" width="400" height="400"${latausTapa} style="max-width: 100%; height: auto; margin-top: 0.5rem;" onerror="this.style.display='none'">` : ""}
         <h2>${nimi}</h2>
         ${lisatiedot ? `<p><strong>${lisatiedot}</strong></p>` : ""}
         ${kuvaus ? `<p>${kuvaus}</p>` : ""}
       `;
       esiintyjalista.appendChild(li);
     });
-  }
+  {}
 
   async function lataaSivu(cursor = null) {
     if (!cursor) {
