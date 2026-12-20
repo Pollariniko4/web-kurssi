@@ -4,15 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Liput &amp; Yhteystiedot - Pohjanpiha Festival</title>
-    <meta name="description" content="Hanki liput ennakkoon Pohjanpiha Festivalille Alavudelle ja ota yhteyttä festivaalijärjestäjiin.">
-
+  <meta name="description" content="Hanki liput ennakkoon Pohjanpiha Festivalille Alavudelle ja ota yhteyttä festivaalijärjestäjiin.">
   <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Liput &amp; Yhteystiedot - Pohjanpiha Festival">
   <meta property="og:description" content="Hanki liput ennakkoon Pohjanpiha Festivalille Alavudelle ja ota yhteyttä festivaalijärjestäjiin.">
   <meta property="og:url" content="https://pollariniko4.github.io/web-kurssi/contact.html">
-
+  <meta property="og:image" content="https://pollariniko4.github.io/web-kurssi/favicon.svg">
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -27,30 +26,28 @@
 
   <main>
     <h1>Liput &amp; Yhteystiedot</h1>
-    <p>Pohjanpiha Festival järjestetään Alavudella. Kysy lisää lipuista, esteettömyydestä tai järjestelyistä alla olevalla lomakkeella.</p>
+    <p>Kysy lipuista, saapumisesta tai järjestelyistä lomakkeella tai suoraan asiakaspalvelusta.</p>
 
-    <!-- Popover-valikko -->
     <div class="popover-alue">
       <button type="button" popovertarget="lippuinfo-popover" class="popover-nappi">
-        Näytä lippuhinnat ja aukioloajat
+        Näytä hinnat ja porttien ajat
       </button>
 
       <div id="lippuinfo-popover" popover class="popover-laatikko">
-        <h2>Lippuhinnat &amp; Portit</h2>
+        <h2>Liput &amp; Portit</h2>
         <ul>
-          <li><strong>Perjantai-lippu:</strong> 59 € (portit klo 13.30)</li>
-          <li><strong>Lauantai-lippu:</strong> 69 € (portit klo 13.00)</li>
-          <li><strong>Kahden päivän lippu:</strong> 109 €</li>
+          <li><strong>Perjantai:</strong> 59 € (portit klo 13.30)</li>
+          <li><strong>Lauantai:</strong> 69 € (portit klo 13.00)</li>
+          <li><strong>Koko viikonloppu:</strong> 109 €</li>
         </ul>
         <button type="button" popovertarget="lippuinfo-popover" popovertargetaction="hide">
-          Sulje ikkuna
+          Sulje
         </button>
       </div>
     </div>
 
-    <!-- Yhteydenottolomake -->
     <section aria-labelledby="lomake-otsikko">
-      <h2 id="lomake-otsikko">Ota yhteyttä tai varaa ryhmäliput</h2>
+      <h2 id="lomake-otsikko">Lähetä viesti</h2>
 
       <form id="yhteydenotto-lomake" novalidate>
         <div class="lomake-kentta">
@@ -60,23 +57,23 @@
         </div>
 
         <div class="lomake-kentta">
-          <label for="sahkoposti">Sähköpostiosoite (pakollinen):</label>
+          <label for="sahkoposti">Sähköposti (pakollinen):</label>
           <input type="email" id="sahkoposti" name="sahkoposti" required aria-describedby="sahkoposti-virhe">
           <span id="sahkoposti-virhe" class="virheteksti"></span>
         </div>
 
         <div class="lomake-kentta">
-          <label for="aihe">Yhteydenoton aihe:</label>
+          <label for="aihe">Aihe:</label>
           <select id="aihe" name="aihe" aria-describedby="aihe-virhe">
-            <option value="liput">Lippukysymykset</option>
-            <option value="esteettomyys">Esteettömyys ja avustajat</option>
-            <option value="muu">Muu palaute tai kysymys</option>
+            <option value="liput">Liput</option>
+            <option value="esteettomyys">Esteettömyys</option>
+            <option value="muu">Muu asia</option>
           </select>
           <span id="aihe-virhe" class="virheteksti"></span>
         </div>
 
         <div class="lomake-kentta">
-          <label for="viesti">Viesti (pakollinen, vähintään 10 merkkiä):</label>
+          <label for="viesti">Viesti (vähintään 10 merkkiä):</label>
           <textarea id="viesti" name="viesti" rows="5" required aria-describedby="viesti-virhe"></textarea>
           <span id="viesti-virhe" class="virheteksti"></span>
         </div>
@@ -84,8 +81,16 @@
         <button type="submit" class="laheta-nappi">Lähetä viesti</button>
       </form>
 
-      <!-- Ilmoitusalue ruudunlukijalle (role="status") -->
       <div id="lomake-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="suorat-yhteystiedot">
+      <h2 id="suorat-yhteystiedot">Suorat yhteystiedot &amp; Sijainti</h2>
+      <ul>
+        <li><strong>Puhelin:</strong> <a href="tel:+358401234567">040 123 4567</a> (arkisin klo 10–16)</li>
+        <li><strong>Sähköposti:</strong> <a href="mailto:info@pohjanpihafestival.fi">info@pohjanpihafestival.fi</a></li>
+        <li><strong>Osoite:</strong> Pohjanpihantie 12, 63300 Alavus</li>
+      </ul>
     </section>
   </main>
 
