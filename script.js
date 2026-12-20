@@ -42,7 +42,7 @@ async function haeApi(polku) {
     urlObj.searchParams.set("lang", "fi");
   }
 
-    for (let yritys = 0; yritys < 4; yritys++) {
+  for (let yritys = 0; yritys < 4; yritys++) {
     const vastaus = await fetch(urlObj.toString());
 
     if (vastaus.status === 429 && yritys < 3) {
@@ -57,8 +57,7 @@ async function haeApi(polku) {
 
     return await vastaus.json();
   }
-}  
-
+}
 
 // 1. Asiakkaan tiedot (/customer)
 async function lataaAsiakasTiedot() {
@@ -96,12 +95,10 @@ const jarjestysValikko = document.getElementById("jarjestys");
 const tilarivi = document.getElementById("tilarivi");
 const esiintyjalista = document.getElementById("esiintyjalista");
 
-if (esiintyjalista && tilarivi) {}
+if (esiintyjalista && tilarivi) {
   let ladatutEsiintyjat = [];
   let seuraavaCursor = null;
   let yhteensa = 0;
-
-
 
   const naytaLisaaNappi = document.createElement("button");
   naytaLisaaNappi.type = "button";
@@ -148,7 +145,7 @@ if (esiintyjalista && tilarivi) {}
       return;
     }
 
-       suodatetut.forEach((item, index) => {
+    suodatetut.forEach((item, index) => {
       const nimi = haeNimi(item, "Tuntematon esiintyjä");
       const lava = siistiArvo(item.stage ?? item.lava, "Lava ilmoitetaan myöhemmin");
       const paiva = siistiArvo(item.day ?? item.paiva);
@@ -172,7 +169,7 @@ if (esiintyjalista && tilarivi) {}
       `;
       esiintyjalista.appendChild(li);
     });
-  {}
+  }
 
   async function lataaSivu(cursor = null) {
     if (!cursor) {
@@ -233,6 +230,7 @@ if (yhteydenottoLomake) {
     // Estetään sivun uudelleenlataus
     event.preventDefault();
 
+
     const nimi = document.getElementById("nimi");
     const sahkoposti = document.getElementById("sahkoposti");
     const aihe = document.getElementById("aihe");
@@ -262,13 +260,14 @@ if (yhteydenottoLomake) {
       ensimmainenVirhe = nimi;
     }
 
-    if (sahkoposti.value.trim() === "" || !sahkoposti.value.includes("@")) {
+        if (sahkoposti.value.trim() === "" || !sahkoposti.value.includes("@")) {
       sahkopostiVirhe.textContent = "Kirjoita kelvollinen sähköpostiosoite.";
       sahkoposti.setAttribute("aria-invalid", "true");
       if (!ensimmainenVirhe) ensimmainenVirhe = sahkoposti;
     }
 
     if (viesti.value.trim().length < 10) {
+
       viestiVirhe.textContent = "Viestin tulee olla vähintään 10 merkkiä pitkä.";
       viesti.setAttribute("aria-invalid", "true");
       if (!ensimmainenVirhe) ensimmainenVirhe = viesti;
