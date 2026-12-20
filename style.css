@@ -302,3 +302,8 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+#lomake-status {
+  margin-top: 1rem;
+  color: #a3e635;
+  font-weight: bold;
+}
