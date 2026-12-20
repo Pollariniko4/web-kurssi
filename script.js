@@ -41,21 +41,22 @@ async function haeApi(polku) {
     urlObj.searchParams.set("lang", "fi");
   }
 
-  for (let yritys = 0; yritys < 4; yritys++) {
-    try {
-      const vastaus = await fetch(urlObj.toString());
+    for (let yritys = 0; yritys < 4; yritys++) {
+    const vastaus = await fetch(urlObj.toString());
 
-      if (vastaus.status === 429) {
-        const retryAfter = parseInt(vastaus.headers.get("Retry-After") || "3", 10);
-        await new Promise((r) => setTimeout(r, (isNaN(retryAfter) ? 3 : retryAfter) * 1000));
-        continue;
-      }
+    if (vastaus.status === 429 && yritys < 3) {
+      const retryAfter = parseInt(vastaus.headers.get("Retry-After") || "3", 10);
+      await new Promise((r) => setTimeout(r, (isNaN(retryAfter) ? 3 : retryAfter) * 1000));
+      continue;
+    }
 
-      if (!vastaus.ok) {
-        throw new Error(`Virhe tietojen haussa (${vastaus.status})`);
-      }
+    if (!vastaus.ok) {
+      throw new Error(`Virhe tietojen haussa (${vastaus.status})`);
+    }
 
-      return await vastaus.json();
+    return await vastaus.json();
+  }
+
     } catch (virhe) {
       if (yritys === 3) {
         throw virhe;
