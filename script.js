@@ -226,3 +226,77 @@ if (esiintyjalista && tilarivi) {
 
   lataaSivu();
 }
+
+// 3. Yhteydenottolomakkeen käsittely (E3)
+const yhteydenottoLomake = document.getElementById("yhteydenotto-lomake");
+
+if (yhteydenottoLomake) {
+  yhteydenottoLomake.addEventListener("submit", (event) => {
+    // Estetään sivun uudelleenlataus
+    event.preventDefault();
+
+    const nimi = document.getElementById("nimi");
+    const sahkoposti = document.getElementById("sahkoposti");
+    const aihe = document.getElementById("aihe");
+    const viesti = document.getElementById("viesti");
+
+    const nimiVirhe = document.getElementById("nimi-virhe");
+    const sahkopostiVirhe = document.getElementById("sahkoposti-virhe");
+    const viestiVirhe = document.getElementById("viesti-virhe");
+    const status = document.getElementById("lomake-status");
+
+    // Nollataan aiemmat virheet ja status
+    nimiVirhe.textContent = "";
+    sahkopostiVirhe.textContent = "";
+    viestiVirhe.textContent = "";
+    status.textContent = "";
+
+    nimi.removeAttribute("aria-invalid");
+    sahkoposti.removeAttribute("aria-invalid");
+    viesti.removeAttribute("aria-invalid");
+
+    let ensimmainenVirhe = null;
+
+    // Tarkistetaan kentät (virheet on jo kytketty HTML:ssä aria-describedbyllä)
+    if (nimi.value.trim() === "") {
+      nimiVirhe.textContent = "Kirjoita nimesi.";
+      nimi.setAttribute("aria-invalid", "true");
+      ensimmainenVirhe = nimi;
+    }
+
+    if (sahkoposti.value.trim() === "" || !sahkoposti.value.includes("@")) {
+      sahkopostiVirhe.textContent = "Kirjoita kelvollinen sähköpostiosoite.";
+      sahkoposti.setAttribute("aria-invalid", "true");
+      if (!ensimmainenVirhe) ensimmainenVirhe = sahkoposti;
+    }
+
+    if (viesti.value.trim().length < 10) {
+      viestiVirhe.textContent = "Viestin tulee olla vähintään 10 merkkiä pitkä.";
+      viesti.setAttribute("aria-invalid", "true");
+      if (!ensimmainenVirhe) ensimmainenVirhe = viesti;
+    }
+
+    // Jos virheitä löytyy, siirretään fokus ensimmäiseen virheeseen
+    if (ensimmainenVirhe) {
+      ensimmainenVirhe.focus();
+      return;
+    }
+
+    // Tallennetaan tiedot localStorageen
+    const lahetetytTiedot = {
+      nimi: nimi.value.trim(),
+      sahkoposti: sahkoposti.value.trim(),
+      aihe: aihe.value,
+      viesti: viesti.value.trim(),
+      aika: new Date().toISOString()
+    };
+    localStorage.setItem("pohjanpiha_yhteydenotto", JSON.stringify(lahetetytTiedot));
+
+    // Näytetään "valmis"-yhteenveto live regionissa
+    status.textContent = `Valmis! Kiitos yhteydenotosta, ${lahetetytTiedot.nimi}. Viestisi (${aihe.options[aihe.selectedIndex].text}) on vastaanotettu.`;
+
+    // Tyhjennetään lomake
+    yhteydenottoLomake.reset();
+  });
+}
+
